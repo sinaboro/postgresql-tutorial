@@ -1,0 +1,27 @@
+{# list.html - 글 목록 (Read). main.py 의 post_list() 가 posts(글 목록)를 넘겨준다. #}
+{% extends "base.html" %}
+{% block content %}
+<div class="bar">
+  <h1>글 목록 <small>{{ posts|length }}개</small></h1>
+  <a href="/posts/new" class="btn primary">글쓰기</a>
+</div>
+
+<table class="list">
+  <thead>
+    <tr><th>번호</th><th>제목</th><th>작성자</th><th>조회</th><th>작성일</th></tr>
+  </thead>
+  <tbody>
+    {% for p in posts %}   {# 글마다 한 줄씩 반복 #}
+    <tr>
+      <td class="num">{{ p.post_id }}</td>
+      <td class="title"><a href="/posts/{{ p.post_id }}">{{ p.title }}</a></td>
+      <td>{{ p.writer }}</td>
+      <td class="num">{{ p.views }}</td>
+      <td class="date">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+    {% else %}             {# 글이 하나도 없을 때 #}
+    <tr><td colspan="5" class="empty">아직 글이 없습니다. 첫 글을 써 보세요!</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

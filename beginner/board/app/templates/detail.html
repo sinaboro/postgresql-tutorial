@@ -1,0 +1,24 @@
+{# detail.html - 글 읽기 (Read). 수정·삭제 버튼이 여기 있다. #}
+{% extends "base.html" %}
+{% block title %}{{ post.title }} - 미니 게시판{% endblock %}
+{% block content %}
+<article class="post">
+  <h1>{{ post.title }}</h1>
+  <p class="meta">
+    {{ post.writer }} · {{ post.created_at.strftime('%Y-%m-%d %H:%M') }} · 조회 {{ post.views }}
+    {% if post.updated_at %} · 수정됨 {{ post.updated_at.strftime('%Y-%m-%d %H:%M') }}{% endif %}
+  </p>
+  {# {{ }} 로 출력하면 <script> 같은 글자도 그대로 글자로 보인다 (자동 이스케이프 → 보안) #}
+  <div class="content">{{ post.content }}</div>
+</article>
+
+<div class="actions">
+  <a href="/" class="btn">목록</a>
+  <a href="/posts/{{ post.post_id }}/edit" class="btn">수정</a>
+  {# 삭제는 데이터를 바꾸므로 링크(GET)가 아닌 form(POST)으로 보낸다 #}
+  <form action="/posts/{{ post.post_id }}/delete" method="post"
+        onsubmit="return confirm('정말 삭제할까요? 되돌릴 수 없습니다.');">
+    <button type="submit" class="btn danger">삭제</button>
+  </form>
+</div>
+{% endblock %}

@@ -8,7 +8,16 @@ SQL 을 처음 배우는 사람을 위한 PostgreSQL 강의 자료입니다. 첫
 
 교재에 실린 모든 실행 결과는 이 저장소의 예제를 PostgreSQL 18 에서 실제로 실행해 넣은 것입니다.
 
-## 빠른 시작
+## 과정 안내
+
+| 과정 | 대상 | 분량 | 내용 | 폴더 / 교재 |
+|---|---|---|---|---|
+| **입문 과정** | DB·Docker 를 처음 접하는 사람 | 12시간 (9장) | Docker 설치부터, DB 개념, CRUD(INSERT/SELECT/UPDATE/DELETE), 외래 키와 JOIN, **FastAPI + PostgreSQL CRUD 게시판** | [`beginner/`](beginner/) · [`PostgreSQL_입문교안.pdf`](beginner/docs/PostgreSQL_입문교안.pdf) |
+| **본 과정** | SQL 기초부터 심화까지 | 8일 (20장) | 아래 커리큘럼 - JOIN, 윈도우 함수, 인덱스, 트랜잭션, PL/pgSQL, JSONB, 운영, Python | 저장소 최상위 · [`PostgreSQL_학습교안.pdf`](docs/PostgreSQL_학습교안.pdf) |
+
+처음이라면 **[입문 과정(beginner/)](beginner/README.md)** 부터 시작하세요. 두 과정은 서로 다른 Docker 서버(입문 `pg-study`/`study` DB, 본 과정 `pg-shop`/`shop` DB)를 쓰고 둘 다 5432 포트를 사용하므로 한 번에 하나만 실행합니다.
+
+## 빠른 시작 (본 과정)
 
 1. [Docker Desktop](https://www.docker.com/products/docker-desktop/) 과 [DBeaver Community](https://dbeaver.io/download/) 를 설치합니다.
 2. 저장소를 받고 실습 서버를 시작합니다.
@@ -87,6 +96,7 @@ PC 에 PostgreSQL 이 이미 설치되어 5432 포트를 쓰고 있다면 `docke
 ## 폴더 구조
 
 ```
+beginner/           입문 과정 (12시간) - 자체 docker-compose.yml, 예제 SQL, FastAPI 게시판, 교재 PDF
 docker-compose.yml  PostgreSQL 18 실습 서버
 setup/              실습 DB 스키마와 샘플 데이터 (서버 첫 시작 때 자동 실행)
 examples/           장별 예제 SQL
@@ -117,6 +127,7 @@ python 01_connect.py              # 기본 접속: postgres:postgres@localhost:5
 python tools/verify.py            # 모든 예제와 정답을 새 DB 에서 실행해 예상하지 못한 오류가 없는지 검사
 python tools/make_exercises.py    # 정답 파일에서 문제지 생성
 python tools/build_guide.py       # 교재 PDF 생성 (reportlab, matplotlib, psycopg, pandas 필요)
+python tools/build_beginner.py    # 입문 과정 교재 PDF + 문제지 생성 (study DB 를 새로 만들어 예제 실행)
 ```
 
 교재 빌드에는 맑은 고딕(Windows 기본)과 [D2Coding](https://github.com/naver/d2codingfont) 글꼴이 필요합니다. D2Coding 폴더 위치는 `D2CODING_DIR` 환경변수로 지정합니다.

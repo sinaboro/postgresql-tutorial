@@ -1,0 +1,58 @@
+# =====================================================================
+# PostgreSQL 입문 과정 - 실습 환경 (Docker Compose)
+#
+#   db    : PostgreSQL 18 데이터베이스 서버 (2장부터 사용)
+#   board : FastAPI 게시판 웹 서버        (9장에서 사용)
+#
+#   DB 만 시작      : docker compose up -d db
+#   게시판까지 시작  : docker compose up -d --build
+#   상태 확인       : docker compose ps          (db 의 STATUS 가 healthy 이면 준비 완료)
+#   로그 보기       : docker compose logs -f board   (Ctrl+C 로 빠져나옴)
+#   멈추기          : docker compose stop        (데이터 유지)
+#   완전히 지우기    : docker compose down -v     (컨테이너 + 데이터 볼륨 삭제, 되돌릴 수 없음)
+#
+# DBeaver 접속 정보: localhost / 5432 / study / postgres / postgres
+# =====================================================================
+
+services:
+  # ---------------------------------------------------------- 데이터베이스
+  db:
+    image: postgres:18                # Docker Hub 의 공식 PostgreSQL 18 이미지
+    container_name: pg-study          # 컨테이너 이름 (docker 명령에서 이 이름으로 부름)
+    restart: unless-stopped           # PC 를 다시 켜도 Docker Desktop 이 켜지면 자동 시작
+    ports:
+      - "5432:5432"                   # "PC 포트:컨테이너 포트" - 5432 가 이미 쓰이면 "5433:5432" 로
+    environment:
+      POSTGRES_USER: postgres         # 관리자 계정
+      POSTGRES_PASSWORD: postgres     # 실습용 비밀번호 (실제 서비스에서는 절대 이렇게 쓰지 않음)
+      POSTGRES_DB: study              # 처음 시작할 때 만들어 둘 데이터베이스 이름
+      TZ: Asia/Seoul                  # 컨테이너 시간대
+      # 한글 정렬 순서(가나다)를 위해 ICU ko-KR 사용
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=icu --icu-locale=ko-KR"
+    command: ["postgres", "-c", "timezone=Asia/Seoul"]   # now() 가 한국 시간으로 나오도록
+    volumes:
+      - pgdata:/var/lib/postgresql    # 데이터는 볼륨에 저장 → 컨테이너를 지워도 남는다
+    healthcheck:                      # "DB 가 접속을 받을 준비가 됐나?" 를 5초마다 검사
+      test: ["CMD-SHELL", "pg_isready -U postgres -d study"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ---------------------------------------------------------- 게시판 (FastAPI)
+  board:
+    build: ./board                    # board/Dockerfile 로 이미지를 직접 만든다
+    container_name: board-web
+    ports:
+      - "8000:8000"                   # 브라우저에서 http://localhost:8000
+    environment:
+      # 컨테이너끼리는 서비스 이름(db)이 곧 호스트 이름이다 (localhost 가 아님!)
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/study
+      WATCHFILES_FORCE_POLLING: "true"   # Windows 폴더를 연결했을 때도 코드 수정을 감지
+    volumes:
+      - ./board:/code                 # PC 의 board 폴더를 컨테이너 /code 에 연결 → 고치면 바로 반영
+    depends_on:
+      db:
+        condition: service_healthy    # db 가 healthy 가 된 다음에 board 를 시작
+
+volumes:
+  pgdata:                             # Docker 가 관리하는 데이터 저장소 (이름: beginner_pgdata)

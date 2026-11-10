@@ -1,0 +1,6 @@
+# 게시판 서버에 필요한 파이썬 패키지 (Dockerfile 이 이미지를 만들 때 설치)
+fastapi==0.162.2            # 웹 프레임워크
+uvicorn[standard]==0.54.0   # FastAPI 를 실행하는 웹 서버
+jinja2==3.1.6               # HTML 템플릿
+python-multipart==0.0.32    # <form> 입력값 읽기 (Form())
+psycopg[binary]==3.3.8      # PostgreSQL 접속 드라이버

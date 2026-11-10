@@ -3,6 +3,7 @@
 *.dump
 *.png
 !docs/**/*.png
+!beginner/docs/**/*.png
 __pycache__/
 .venv/
 
