@@ -1,0 +1,54 @@
+{# list.html - 글 목록 (Read).  도전 과제 1~3 완성본
+   main.py 의 post_list() 가 posts(이번 페이지의 글), total(글 수), writers(작성자별 글 수),
+   page(지금 페이지), last_page(마지막 페이지), q(검색어), q_url(주소용 검색어)를 넘겨준다. #}
+{% extends "base.html" %}
+{% block content %}
+<div class="bar">
+  {# [과제 3] 전체 글 수. 검색 중이면 검색된 글 수 #}
+  <h1>글 목록 <small>{% if q %}'{{ q }}' 검색 결과 {% endif %}{{ total }}개</small></h1>
+  <a href="/posts/new" class="btn primary">글쓰기</a>
+</div>
+
+{# [과제 2] 검색 칸 - method="get" 이므로 입력값이 주소 뒤에 ?q=검색어 로 붙어서 간다 #}
+<form action="/" method="get" class="search">
+  <input name="q" value="{{ q }}" placeholder="제목으로 검색">
+  <button type="submit" class="btn">검색</button>
+  {% if q %}<a href="/" class="btn">전체 보기</a>{% endif %}
+</form>
+
+<table class="list">
+  <thead>
+    <tr><th>번호</th><th>제목</th><th>작성자</th><th>조회</th><th>작성일</th></tr>
+  </thead>
+  <tbody>
+    {% for p in posts %}   {# 글마다 한 줄씩 반복 #}
+    <tr>
+      <td class="num">{{ p.post_id }}</td>
+      <td class="title"><a href="/posts/{{ p.post_id }}">{{ p.title }}</a></td>
+      <td>{{ p.writer }}</td>
+      <td class="num">{{ p.views }}</td>
+      <td class="date">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+    {% else %}             {# 글이 하나도 없을 때 #}
+    <tr><td colspan="5" class="empty">{% if q %}검색된 글이 없습니다.{% else %}아직 글이 없습니다. 첫 글을 써 보세요!{% endif %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{# [과제 1] 페이지 번호 - 1 부터 last_page 까지. 검색 중이면 검색어(&q=)도 함께 넘겨야 검색이 유지된다 #}
+<nav class="pages">
+  {% for n in range(1, last_page + 1) %}
+    {% if n == page %}
+      <strong>{{ n }}</strong>
+    {% else %}
+      <a href="/?page={{ n }}{% if q %}&q={{ q_url }}{% endif %}">{{ n }}</a>
+    {% endif %}
+  {% endfor %}
+</nav>
+
+{# [과제 3] 작성자별 글 수 (SELECT writer, count(*) ... GROUP BY writer) #}
+<p class="writers">
+  작성자별 글 수:
+  {% for w in writers %}<span>{{ w.writer }} {{ w.n }}</span>{% endfor %}
+</p>
+{% endblock %}

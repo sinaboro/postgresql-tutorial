@@ -1,0 +1,35 @@
+{# form.html - 글쓰기(Create)와 수정(Update)을 함께 쓰는 입력 화면.
+   post 가 None 이면 글쓰기, 값이 있으면 수정 화면이 된다. #}
+{% extends "base.html" %}
+{% block content %}
+{% if post %}
+  <h1>글 수정</h1>
+  <form action="/posts/{{ post.post_id }}/edit" method="post" class="form">
+{% else %}
+  <h1>글쓰기</h1>
+  <form action="/posts" method="post" class="form">
+{% endif %}
+
+  {# name 속성이 main.py 의 Form() 매개변수 이름과 같아야 값이 전달된다 #}
+  <label>제목
+    <input name="title" maxlength="200" required value="{{ post.title if post else '' }}">
+  </label>
+
+  <label>작성자
+    {% if post %}
+      <input value="{{ post.writer }}" disabled>   {# 수정할 때 작성자는 바꾸지 않는다 #}
+    {% else %}
+      <input name="writer" maxlength="50" required>
+    {% endif %}
+  </label>
+
+  <label>내용
+    <textarea name="content" rows="10" required>{{ post.content if post else '' }}</textarea>
+  </label>
+
+  <div class="actions">
+    <a href="{{ '/posts/%d' % post.post_id if post else '/' }}" class="btn">취소</a>
+    <button type="submit" class="btn primary">{{ '수정 완료' if post else '등록' }}</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,85 @@
+/* style.css - 게시판 화면 꾸미기 (CRUD 와는 관계없는 모양 설정) */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  color: #1f2933;
+  background: #f4f6f8;
+}
+header {
+  background: #1f3a5f;
+  color: #fff;
+  padding: 14px 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+header .logo { color: #fff; font-size: 20px; font-weight: bold; text-decoration: none; }
+header .sub { color: #c9d6e6; font-size: 13px; }
+main {
+  max-width: 860px;
+  margin: 24px auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+}
+h1 { font-size: 22px; margin: 0 0 16px; }
+h1 small { font-size: 14px; color: #6b7280; font-weight: normal; }
+
+.bar { display: flex; justify-content: space-between; align-items: center; }
+
+/* 목록 표 */
+table.list { width: 100%; border-collapse: collapse; font-size: 14px; }
+.list th { background: #eef3f8; text-align: left; padding: 10px 8px; border-bottom: 2px solid #c9d3df; }
+.list td { padding: 10px 8px; border-bottom: 1px solid #e5e9ef; }
+.list .num { text-align: center; width: 60px; color: #6b7280; }
+.list .date { width: 140px; color: #6b7280; }
+.list .title a { color: #1f3a5f; text-decoration: none; }
+.list .title a:hover { text-decoration: underline; }
+.list .empty { text-align: center; color: #6b7280; padding: 30px; }
+
+/* 글 읽기 */
+.post .meta { color: #6b7280; font-size: 13px; border-bottom: 1px solid #e5e9ef; padding-bottom: 12px; }
+.post .content { white-space: pre-wrap; line-height: 1.7; min-height: 120px; padding: 8px 0 20px; }
+
+/* 입력 화면 */
+.form label { display: block; margin-bottom: 14px; font-weight: bold; font-size: 14px; }
+.form input, .form textarea {
+  display: block; width: 100%; margin-top: 6px; padding: 9px 10px;
+  border: 1px solid #c9d3df; border-radius: 6px; font: inherit; font-weight: normal;
+}
+
+/* 버튼 */
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.actions form { margin: 0; }
+.btn {
+  display: inline-block; padding: 8px 16px; border-radius: 6px; border: 1px solid #c9d3df;
+  background: #fff; color: #1f2933; text-decoration: none; font-size: 14px; cursor: pointer;
+}
+.btn.primary { background: #336791; border-color: #336791; color: #fff; }
+.btn.danger { background: #fff; border-color: #c0392b; color: #c0392b; }
+.btn:hover { filter: brightness(.95); }
+
+/* ---- 도전 과제 완성본에서 추가한 모양 ---- */
+/* [과제 2] 검색 칸 */
+.search { display: flex; gap: 8px; margin: 4px 0 14px; }
+.search input { flex: 1; padding: 8px 10px; border: 1px solid #c9d3df; border-radius: 6px; font: inherit; }
+/* [과제 1] 페이지 번호 */
+.pages { text-align: center; margin: 16px 0 8px; }
+.pages a, .pages strong { display: inline-block; min-width: 32px; padding: 5px 8px; margin: 0 2px; border-radius: 6px; }
+.pages a { color: #336791; text-decoration: none; border: 1px solid #c9d3df; }
+.pages strong { background: #336791; color: #fff; }
+/* [과제 3] 작성자별 글 수 */
+.writers { color: #6b7280; font-size: 13px; }
+.writers span { display: inline-block; margin-left: 8px; padding: 2px 8px; background: #eef3f8; border-radius: 10px; }
+/* [과제 4] 댓글 */
+.comments { margin-top: 28px; border-top: 2px solid #e5e9ef; padding-top: 8px; }
+.comments h2 { font-size: 17px; }
+.comment { border-bottom: 1px solid #eef1f4; padding: 8px 0; }
+.comment p { margin: 4px 0 0; white-space: pre-wrap; }
+.comment .meta, .comments .meta { color: #6b7280; font-size: 12px; }
+.comment-form { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+.comment-form .btn { white-space: nowrap; }
+.comment-form input { margin: 0 !important; }
+.comment-form input[name=writer] { width: 140px !important; flex: none; }

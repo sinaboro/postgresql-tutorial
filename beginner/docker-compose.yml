@@ -3,6 +3,7 @@
 #
 #   db    : PostgreSQL 18 데이터베이스 서버 (2장부터 사용)
 #   board : FastAPI 게시판 웹 서버        (9장에서 사용)
+#   board-answer : 게시판 도전 과제 완성본  (선택, --profile answer 로만 실행)
 #
 #   DB 만 시작      : docker compose up -d db
 #   게시판까지 시작  : docker compose up -d --build
@@ -21,7 +22,7 @@ services:
     container_name: pg-study          # 컨테이너 이름 (docker 명령에서 이 이름으로 부름)
     restart: unless-stopped           # PC 를 다시 켜도 Docker Desktop 이 켜지면 자동 시작
     ports:
-      - "5432:5432"                   # "PC 포트:컨테이너 포트" - 5432 가 이미 쓰이면 "5433:5432" 로
+      - "5432:5432"                   # "PC 포트:컨테이너 포트" - 5432 가 이미 쓰이거나 막히면 "15432:5432" 로
     environment:
       POSTGRES_USER: postgres         # 관리자 계정
       POSTGRES_PASSWORD: postgres     # 실습용 비밀번호 (실제 서비스에서는 절대 이렇게 쓰지 않음)
@@ -53,6 +54,24 @@ services:
     depends_on:
       db:
         condition: service_healthy    # db 가 healthy 가 된 다음에 board 를 시작
+
+  # ---------------------------------------------------------- 도전 과제 완성본 (선택, 4일차 오후)
+  #   docker compose --profile answer up -d --build board-answer  →  http://localhost:8001
+  #   profiles 가 붙은 서비스는 이름을 직접 부를 때만 시작된다 (평소 up 에서는 실행되지 않음)
+  board-answer:
+    profiles: ["answer"]
+    build: ./practice/board_challenge   # 페이지·검색·글 수·댓글을 완성한 게시판
+    container_name: board-answer
+    ports:
+      - "8001:8000"                     # 내 게시판(8000)과 나란히 비교할 수 있게 8001
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/study   # 같은 study DB 의 posts 를 함께 본다
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./practice/board_challenge:/code
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:                             # Docker 가 관리하는 데이터 저장소 (이름: beginner_pgdata)

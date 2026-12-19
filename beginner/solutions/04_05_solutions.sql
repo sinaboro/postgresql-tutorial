@@ -13,14 +13,14 @@ CREATE TABLE members (
     joined     DATE         NOT NULL DEFAULT current_date
 );
 
--- @ex 05-Q1 members 에 회원 3명을 한 번에 넣고, 만들어진 member_id 와 name 을 RETURNING 으로 확인하세요
+-- @ex 05-Q1 members 에 김철수(chulsoo@example.com, 25세), 이영희(younghee@example.com, 31세), 박민준(minjun@example.com, 19세) 3명을 한 번에 넣고, 만들어진 member_id 와 name 을 RETURNING 으로 확인하세요
 INSERT INTO members (name, email, age) VALUES
     ('김철수', 'chulsoo@example.com', 25),
     ('이영희', 'younghee@example.com', 31),
     ('박민준', 'minjun@example.com', 19)
 RETURNING member_id, name;
 
--- @ex 05-Q2 나이(age)를 생략하고 회원 1명을 넣은 뒤, 모든 회원의 member_id, name, age 를 번호 순으로 조회하세요
+-- @ex 05-Q2 나이(age)를 생략하고 회원 최수아(sua@example.com) 1명을 넣은 뒤, 모든 회원의 member_id, name, age 를 번호 순으로 조회하세요
 INSERT INTO members (name, email) VALUES ('최수아', 'sua@example.com');
 SELECT member_id, name, age FROM members ORDER BY member_id;
 

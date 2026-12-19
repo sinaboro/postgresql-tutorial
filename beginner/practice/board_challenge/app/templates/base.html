@@ -1,0 +1,19 @@
+{# base.html - 모든 화면이 함께 쓰는 틀. 각 화면은 {% block content %} 자리만 채운다. #}
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}미니 게시판{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <a href="/" class="logo">미니 게시판</a>
+    <span class="sub">FastAPI + PostgreSQL CRUD 예제</span>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -52,6 +52,7 @@ Python 은 설치하지 않아도 됩니다. 게시판 서버도 Docker 컨테�
 | `beginner/sql/00_reset.sql` | 도서(books) 실습 데이터를 처음 상태로 되돌리는 스크립트 |
 | `beginner/exercises/` | 실습 문제지 |
 | `beginner/solutions/` | 실습 문제 정답 (먼저 직접 풀어 본 뒤 확인하세요) |
+| `beginner/practice/` | **오후 실습** 문제지·정답·영화 데이터 되돌리기·게시판 도전 과제 완성본. 실습지는 `docs/PostgreSQL_입문_오후실습.pdf` |
 | `beginner/board/` | 9장 FastAPI 게시판 소스 코드 |
 | `beginner/docs/` | 이 교재(PDF)와 원고 |
 

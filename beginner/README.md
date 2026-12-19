@@ -4,6 +4,7 @@
 
 - **강사**: 김대철
 - **교재(PDF)**: [`docs/PostgreSQL_입문교안.pdf`](docs/PostgreSQL_입문교안.pdf)
+- **오후 실습지(PDF)**: [`docs/PostgreSQL_입문_오후실습.pdf`](docs/PostgreSQL_입문_오후실습.pdf) - 일차별 오후 3시간 분량, 문제마다 힌트와 확인 기준, 정답과 실행 결과
 - **실습 환경**: Docker Desktop(PostgreSQL 18) + **DBeaver Community** + 웹 브라우저 (Python 설치 불필요 - 게시판도 Docker 로 실행)
 
 교재에 실린 SQL 실행 결과는 이 폴더의 예제를 PostgreSQL 18 에서 실제로 실행해 넣은 것입니다.
@@ -62,6 +63,24 @@ docker compose up -d --build
 - 도서(books) 데이터만 처음 상태(도서 12권)로 되돌리려면 DBeaver 에서 [`sql/00_reset.sql`](sql/00_reset.sql) 을 실행합니다.
 - 본 과정(`../docker-compose.yml`, 컨테이너 `pg-shop`)과 같은 5432 포트를 쓰므로 둘 중 하나만 실행하세요. 동시에 쓰려면 이 폴더 `docker-compose.yml` 의 `"5432:5432"` 를 `"5433:5432"` 로 바꾸고 DBeaver 에서 5433 으로 접속합니다.
 
+## 오후 실습 (`practice/`)
+
+오전에 교재로 배우고, 오후에는 실습지로 혼자 풀어 봅니다. 오후 실습은 도서(`books`) 대신 **영화(`movies`)·관람평(`reviews`)** 데이터를 직접 만들어 씁니다. 문제마다 **힌트**와 스스로 맞춰 볼 **확인 기준**(실제 실행 결과)이 붙어 있습니다.
+
+| 일차 | 오후 실습 | 문제지 | 정답 |
+|---|---|---|---|
+| 1일차 | 개념 확인 10 · Docker 미션 10 · 일부러 오류 내 보기 4 | 실습지 PDF | 실습지 PDF 부록 |
+| 2일차 | 첫 SQL · movies 만들기 · 14편 INSERT · 제약 조건 오류 (21문제) + 교재 04~05장 4문제 | [day2_problems.sql](practice/day2_problems.sql) | [day2_answers.sql](practice/day2_answers.sql) |
+| 3일차 | WHERE · 정렬 · 집계 22문제, UPDATE · DELETE · 트랜잭션 9문제 + 교재 06~07장 8문제 | [day3_problems.sql](practice/day3_problems.sql) | [day3_answers.sql](practice/day3_answers.sql) |
+| 4일차 | 외래 키 · JOIN · LEFT JOIN 14문제, 게시판 SQL 8문제 + 교재 08장 3문제 + 게시판 도전 과제 1~4 | [day4_problems.sql](practice/day4_problems.sql) | [day4_answers.sql](practice/day4_answers.sql), [board_challenge/](practice/board_challenge/) |
+
+- 3일차·4일차는 시작할 때 [`practice/movies_reset.sql`](practice/movies_reset.sql) 을 실행합니다 (영화 14편 = 2일차를 마친 상태).
+- 게시판 도전 과제 완성본(페이지 나누기 · 제목 검색 · 글 수 · 댓글)은 내 게시판 옆에서 띄워 볼 수 있습니다.
+
+```bash
+docker compose --profile answer up -d --build board-answer   # http://localhost:8001 (완성본), :8000 은 내 게시판
+```
+
 ## 미니 게시판 (9장)
 
 | 화면 | 주소 | SQL |
@@ -80,10 +99,11 @@ SQL 은 모두 [`board/app/db.py`](board/app/db.py) 에 모여 있고, 값은 `%
 ## 폴더 구조
 
 ```
-docker-compose.yml  db(PostgreSQL 18, 컨테이너 pg-study) + board(FastAPI, 컨테이너 board-web)
+docker-compose.yml  db(PostgreSQL 18, 컨테이너 pg-study) + board(FastAPI, 컨테이너 board-web) + board-answer(도전 과제 완성본, 선택)
 sql/                장별 예제 SQL, 00_reset.sql(도서 데이터 되돌리기)
-exercises/          실습 문제지 (15문제)
-solutions/          실습 문제 정답
+exercises/          교재 실습 문제지 (15문제)
+solutions/          교재 실습 문제 정답
+practice/           오후 실습: dayN_problems.sql(문제지), dayN_answers.sql(정답), movies_reset.sql, board_challenge/(도전 과제 완성본)
 board/              9장 게시판 (Dockerfile, schema.sql, app/db.py·main.py·api.py, templates/, static/)
 docs/               교재 PDF, 원고(docs/guide/*.md), 그림·화면 캡처(docs/images/)
 ```
@@ -94,4 +114,5 @@ docs/               교재 PDF, 원고(docs/guide/*.md), 그림·화면 캡처(d
 
 ```bash
 python tools/build_beginner.py   # 예제·정답 실행 → 문제지(exercises/) 생성 → docs/PostgreSQL_입문교안.pdf
+python tools/build_practice.py   # 오후 실습 정답 실행 → 문제지(practice/dayN_problems.sql) 생성 → docs/PostgreSQL_입문_오후실습.pdf
 ```
