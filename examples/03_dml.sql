@@ -2,6 +2,9 @@
 -- 03장. 데이터 다루기 - INSERT / UPDATE / DELETE (DML)
 --   이 장의 실습은 shop 데이터를 바꿉니다. 끝나면 setup 스크립트로 다시 초기화하세요.
 -- =====================================================================
+
+-- @ex 03-00 준비 - 실습용 todo 표 만들기 (가장 먼저 실행)
+-- 이 장의 예제가 쓰는 할 일(todo) 표를 만든다. 전에 만든 것이 있으면 지우고 새로 시작
 SET client_min_messages = warning;
 DROP TABLE IF EXISTS todo, inventory, inventory_in CASCADE;
 RESET client_min_messages;

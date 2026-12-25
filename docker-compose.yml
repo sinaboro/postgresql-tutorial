@@ -14,7 +14,7 @@ services:
     container_name: pg-shop
     restart: unless-stopped
     ports:
-      - "5432:5432"                 # PC 에 이미 PostgreSQL 이 있으면 "5433:5432" 로 바꾸고 DBeaver 에서 5433 사용
+      - "5432:5432"                 # 5432 가 이미 쓰이거나 막혀 있으면 "15432:5432" 로 바꾸고 DBeaver 에서 15432 사용
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres   # 실습용 비밀번호 (운영 환경에서는 절대 이렇게 쓰지 않음)

@@ -2,11 +2,14 @@
 -- 18장. 운영 기초 - 모니터링, 설정, VACUUM, 확장, 백업/복구, 데이터 입출력
 --   백업 명령(pg_dump 등)은 psql 이 아니라 터미널(명령 프롬프트)에서 실행합니다. (교안 참고)
 -- =====================================================================
+
+-- @ex 18-00 다시 실습할 때만 - 전에 만든 표 지우기
 SET client_min_messages = warning;
 DROP TABLE IF EXISTS vac_test, customers_import;
 RESET client_min_messages;
 
 -- @ex 18-01 데이터베이스와 테이블 크기
+-- pg_size_pretty : 바이트 숫자를 8 kB, 12 MB 처럼 읽기 쉽게 바꾼다
 SELECT pg_size_pretty(pg_database_size(current_database())) AS db크기;
 SELECT relname AS 테이블,
        pg_size_pretty(pg_total_relation_size(relid)) AS 전체크기,
@@ -52,6 +55,7 @@ CREATE TABLE vac_test AS SELECT g AS id, 'x' AS v FROM generate_series(1, 100000
 UPDATE vac_test SET v = 'y';                    -- 10만 행 모두 새 버전 생성
 SELECT pg_stat_force_next_flush();              -- 통계를 즉시 반영 (실습용)
 SELECT relname, n_live_tup, n_dead_tup FROM pg_stat_user_tables WHERE relname = 'vac_test';
+-- 죽은 튜플 자리를 다시 쓸 수 있게 정리 → n_dead_tup 이 0 이 된다
 VACUUM vac_test;
 SELECT pg_stat_force_next_flush();
 SELECT relname, n_live_tup, n_dead_tup, last_vacuum IS NOT NULL AS vacuum됨

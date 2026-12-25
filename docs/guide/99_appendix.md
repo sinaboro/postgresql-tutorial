@@ -34,6 +34,12 @@
 | `division by zero` | 0 으로 나눔 | `NULLIF(분모, 0)` |
 | `permission denied for table` | 권한 없음 (17장) | GRANT, 스키마 USAGE 확인 |
 | `password authentication failed` | 비밀번호 오류 | 실습 서버 비밀번호는 `postgres` (`docker-compose.yml`) |
+| `relation "todo" does not exist` 등 연습용 표 | 준비 블록(`NN-00`)을 실행하지 않음 | 3장 03-00, 11장 11-00, 14장 14-00 을 먼저 실행 |
+| `relation "xxx" already exists` | 같은 표나 뷰를 두 번 만듦 | `DROP TABLE xxx;`(뷰는 `DROP VIEW`) 후 다시 실행, 또는 `NN-00` 블록 실행 |
+| `role "xxx" already exists` | 17장을 두 번째 실습 | 17-00 블록 실행 (17장 문제는 17-Q4) |
+| 오류 없이 계속 실행 중(멈춤) | 다른 편집기의 트랜잭션이 행을 잠근 채 끝나지 않음 (14장) | 그 편집기에서 `COMMIT;` 또는 `ROLLBACK;` |
+| `port is already allocated` | 다른 서버가 5432 사용 중 | 입문 과정 서버 끄기(`docker stop pg-study`) 또는 1장 ‘포트 바꾸기’ |
+| `ports are not available ... forbidden` | Windows 가 포트를 예약 | 1장 ‘포트 바꾸기’ (15432) |
 | `Connection refused` / `could not connect to server` | 서버(컨테이너) 중지, 포트 오류 | Docker Desktop 실행, `docker compose ps` 로 상태 확인, 포트 확인 (1장) |
 
 ## psql 메타 명령

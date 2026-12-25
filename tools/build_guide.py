@@ -17,7 +17,7 @@ docs/guide/*.md 원고를 읽고, 원고 속 지시어(@@ex 등)가 가리키는
   @@ex 04-01 04-02     예제 코드 + 실행 결과
   @@code 13-05         예제 코드만
   @@py python/01_connect.py   파이썬 코드 + 실행 결과
-  @@q 04-Q1 04-Q2      실습 문제 목록 (정답은 부록)
+  @@q 04-Q1 04-Q2      실습 문제 (문제 + 힌트 + 확인. 정답과 풀이는 저장소의 정답 파일에만 있다)
   @@answers            모든 실습 문제 정답과 실행 결과 (학습 교안에서는 사용하지 않음)
   @@image docs/images/erd.png 160   그림 (폭 mm)
   @@pagebreak
@@ -45,6 +45,7 @@ from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Flowable, Frame,
 from reportlab.platypus.tableofcontents import TableOfContents
 
 sys.path.insert(0, str(Path(__file__).parent))
+import make_exercises  # noqa: E402
 import runner  # noqa: E402
 
 ROOT = runner.ROOT
@@ -82,7 +83,7 @@ BOX = {
     "TIP":   ("TIP",      colors.HexColor("#e8f4fd"), colors.HexColor("#2b7bb9")),
     "WARN":  ("주의",     colors.HexColor("#fdecec"), colors.HexColor("#c0392b")),
     "NOTE":  ("참고",     colors.HexColor("#f2f2f2"), colors.HexColor("#7f8c8d")),
-    "QA":    ("Q&A", colors.HexColor("#f0f7ee"), colors.HexColor("#3c8d2f")),
+    "QA":    ("Q&amp;A", colors.HexColor("#f0f7ee"), colors.HexColor("#3c8d2f")),
 }
 
 S = {}
@@ -97,6 +98,8 @@ S["h3"] = ParagraphStyle("h3", fontName="BodyB", fontSize=11, leading=16, textCo
                          spaceBefore=8, spaceAfter=3)
 S["cell"] = ParagraphStyle("cell", fontName="Body", fontSize=8.6, leading=12.5)
 S["cellh"] = ParagraphStyle("cellh", parent=S["cell"], fontName="BodyB", textColor=colors.white)
+S["qtag"] = ParagraphStyle("qtag", parent=S["cell"], fontSize=8.1, leading=12, leftIndent=22, firstLineIndent=-22,
+                           textColor=colors.HexColor("#374151"))
 S["boxtitle"] = ParagraphStyle("boxtitle", fontName="BodyB", fontSize=9.2, leading=13)
 S["boxbody"] = ParagraphStyle("boxbody", parent=S["body"], fontSize=9, leading=14, spaceAfter=2)
 S["extitle"] = ParagraphStyle("extitle", fontName="BodyB", fontSize=9.2, leading=13, textColor=colors.white)
@@ -339,6 +342,11 @@ class Builder:
         self.py_out = {}
 
     def load_examples(self):
+        for b in make_exercises.py_questions():      # 19장 Python 문제
+            self.blocks[b.id] = b
+        self.run_py("python/ex_answers.py")
+        if "[다시]" in self.py_out["python/ex_answers.py"]:
+            raise SystemExit("19장 정답이 채점을 통과하지 못했습니다\n" + self.py_out["python/ex_answers.py"])
         for f in sorted((ROOT / "examples").glob("*.sql")):
             print("  실행:", f.name, flush=True)
             for b in runner.run(f):
@@ -399,14 +407,27 @@ class Builder:
                 rows = [[Paragraph("<b>번호</b>", S["cellh"]), Paragraph("<b>문제</b>", S["cellh"])]]
                 for bid in s.split()[1:]:
                     b = self.blocks[bid]
-                    rows.append([Paragraph(bid, S["cell"]),
-                                 Paragraph(inline(b.title.replace(" [error]", "")), S["cell"])])
+                    tags, _ = runner.split_tags(b.sql, "#" if bid.startswith("19-") else "--")
+                    cell = [Paragraph(inline(b.title.replace(" [error]", "")), S["cell"])]
+                    for name, color in (("힌트", "#2b7bb9"), ("확인", "#3c8d2f")):
+                        cell += [Paragraph(f'<font name="BodyB" color="{color}">{name}</font>&nbsp;&nbsp;{inline(t)}',
+                                           S["qtag"]) for t in tags[name]]
+                    rows.append([Paragraph(bid, S["cell"]), cell])
                 t = Table(rows, colWidths=[18 * mm, TEXT_W - 18 * mm], repeatRows=1)
                 t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#3c8d2f")),
                                        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f0f7ee")]),
                                        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#c8dcc2")),
                                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
-                flow += [t, Paragraph("문제지는 저장소의 <font name='Mono'>exercises/</font>, 정답은 <font name='Mono'>solutions/</font> 폴더에 있습니다. 먼저 직접 풀어 본 뒤 확인하세요.", S["small"]), Spacer(1, 6)]
+                name = next((f.name.replace("_solutions.sql", "") for f in (ROOT / "solutions").glob("*.sql")
+                             if any(b.id == s.split()[1] for b in runner.parse(f)[1])), None)
+                files = ((f"exercises/{name}_exercises.sql", f"solutions/{name}_solutions.sql") if name
+                         else ("python/ex_problems.py", "python/ex_answers.py"))
+                where = ("문제지는 저장소의 <font name='Mono'>exercises/</font>, 정답은 <font name='Mono'>solutions/</font> 폴더에 "
+                         "있습니다. 먼저 직접 풀어 본 뒤 확인하세요.")          # 입문 과정 빌더(하위 클래스)에서 쓰는 안내
+                if type(self) is Builder:
+                    where = ("문제지 <font name='Mono'>%s</font> · 정답과 풀이 <font name='Mono'>%s</font>. "
+                             "힌트를 보기 전에 먼저 스스로 풀어 보세요." % files)
+                flow += [t, Paragraph(where, S["small"]), Spacer(1, 6)]
             elif s == "@@answers":
                 cur = None
                 for bid in self.sol_order:

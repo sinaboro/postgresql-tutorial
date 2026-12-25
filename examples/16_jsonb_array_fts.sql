@@ -1,6 +1,8 @@
 -- =====================================================================
 -- 16장. PostgreSQL 다운 기능 - JSONB, 배열, 전문 검색
 -- =====================================================================
+
+-- @ex 16-00 다시 실습할 때만 - 전에 만든 표 지우기
 SET client_min_messages = warning;
 DROP TABLE IF EXISTS events, articles;
 RESET client_min_messages;

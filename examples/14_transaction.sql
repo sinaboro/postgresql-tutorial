@@ -1,7 +1,11 @@
 -- =====================================================================
 -- 14장. 트랜잭션과 동시성 - ACID, 격리 수준, 잠금
---   두 세션이 필요한 실험은 psql 창 2개로 따라 하거나 python/05_concurrency_demo.py 로 확인
+--   두 세션이 필요한 실험은 DBeaver SQL 편집기 2개로 따라 하거나 python/05_concurrency_demo.py 로 확인
 -- =====================================================================
+
+-- @ex 14-00 준비 - 실습용 accounts 표 만들기 (가장 먼저 실행)
+-- 계좌 표를 만들고 두 사람을 넣는다. CHECK (balance >= 0) : 잔액은 음수가 될 수 없다
+-- 실습하다 잔액이 달라지면 이 블록을 다시 실행해 처음으로 되돌린다
 SET client_min_messages = warning;
 DROP TABLE IF EXISTS accounts;
 RESET client_min_messages;

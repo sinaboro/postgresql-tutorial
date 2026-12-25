@@ -1,6 +1,7 @@
 """19-05 (14장 보충) 두 세션이 동시에 일할 때 - 격리 수준, 갱신 손실, 데드락
 
-psql 창 두 개로 하던 실험을 커넥션 두 개(A, B)로 재현한다.
+SQL 편집기 두 개로 하던 실험을 커넥션 두 개(A, B)로 재현한다.
+커넥션 하나 = 접속한 사람 한 명이라고 생각하면 읽기 쉽다.
 """
 import threading
 import time
@@ -11,6 +12,7 @@ from db import connect
 
 
 def setup():
+    """실험마다 계좌 2개를 잔액 1000 으로 새로 만든다."""
     with connect() as c:
         c.execute("DROP TABLE IF EXISTS demo_acc")
         c.execute("CREATE TABLE demo_acc (id INT PRIMARY KEY, balance INT NOT NULL)")
@@ -18,11 +20,13 @@ def setup():
 
 
 def balance(conn, id_=1):
+    """conn 의 눈으로 본 잔액. 트랜잭션이 열려 있으면 그 트랜잭션 안에서 읽는다."""
     return conn.execute("SELECT balance FROM demo_acc WHERE id = %s", (id_,)).fetchone()[0]
 
 
 print("① READ COMMITTED - 다른 세션이 커밋한 값이 바로 보인다")
 setup()
+# autocommit=True 인 B 는 문장을 실행하는 즉시 확정된다. A 는 트랜잭션을 연 채로 두 번 읽는다
 with connect() as a, connect(autocommit=True) as b:
     print("   A 첫 조회 :", balance(a))
     b.execute("UPDATE demo_acc SET balance = 500 WHERE id = 1")      # B 가 수정 후 자동 커밋
@@ -35,6 +39,7 @@ with connect() as a, connect(autocommit=True) as b:
     print("   A 첫 조회 :", balance(a))
     b.execute("UPDATE demo_acc SET balance = 500 WHERE id = 1")
     print("   A 재조회 :", balance(a), "(B 의 변경이 보이지 않음)")
+    # 이미 다른 세션이 고친 행을 옛 스냅샷 기준으로 고치려 하면 오류 → 프로그램은 처음부터 재시도해야 한다
     try:
         a.execute("UPDATE demo_acc SET balance = balance - 100 WHERE id = 1")
     except psycopg.errors.SerializationFailure as e:
@@ -45,6 +50,7 @@ setup()
 with connect() as a, connect() as b:
     va = balance(a)                     # A: 1000 읽음
     vb = balance(b)                     # B: 1000 읽음
+    # 둘 다 1000 을 기준으로 계산했으므로 나중에 쓴 B 의 800 이 A 의 700 을 덮어쓴다
     a.execute("UPDATE demo_acc SET balance = %s WHERE id = 1", (va - 300,)); a.commit()
     b.execute("UPDATE demo_acc SET balance = %s WHERE id = 1", (vb - 200,)); b.commit()
     print("   기대값 500, 실제값", balance(a), "→ A 의 출금 300 이 사라짐!")
@@ -54,18 +60,20 @@ setup()
 with connect() as a, connect() as b:
     va = a.execute("SELECT balance FROM demo_acc WHERE id = 1 FOR UPDATE").fetchone()[0]
 
+    # A 가 먼저 행을 잠갔으므로 B 의 SELECT … FOR UPDATE 는 여기서 멈춰 기다린다
     def session_b():
         vb = b.execute("SELECT balance FROM demo_acc WHERE id = 1 FOR UPDATE").fetchone()[0]
         b.execute("UPDATE demo_acc SET balance = %s WHERE id = 1", (vb - 200,))
         b.commit()
 
+    # 기다리는 B 때문에 프로그램 전체가 멈추지 않도록 B 를 별도 스레드에서 실행한다
     t = threading.Thread(target=session_b)
     t.start()
     time.sleep(0.5)                     # B 는 A 가 커밋할 때까지 대기한다
     print("   B 대기 중? :", t.is_alive())
     a.execute("UPDATE demo_acc SET balance = %s WHERE id = 1", (va - 300,))
-    a.commit()
-    t.join()
+    a.commit()                          # 잠금이 풀려 B 가 700 을 읽고 이어서 진행한다
+    t.join()                            # B 가 끝날 때까지 기다린다
     print("   최종 잔액 :", balance(a), "(정상)")
 
 print("\n⑤ 데드락 - 서로 상대가 잠근 행을 기다리면 PostgreSQL 이 한쪽을 강제 취소")

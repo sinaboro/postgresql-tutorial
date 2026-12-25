@@ -1,6 +1,6 @@
 # PostgreSQL 데이터베이스 - 기초부터 심화까지
 
-SQL 을 처음 배우는 사람을 위한 PostgreSQL 강의 자료입니다. 첫 쿼리부터 JOIN, 윈도우 함수, 인덱스 튜닝, 트랜잭션과 동시성, PL/pgSQL, JSONB, 권한·보안, 운영, Python 연동까지 다룹니다.
+SQL 을 처음 배우는 사람이 **혼자서도 공부할 수 있게** 만든 PostgreSQL 교재입니다. 첫 쿼리부터 JOIN, 윈도우 함수, 인덱스 튜닝, 트랜잭션과 동시성, PL/pgSQL, JSONB, 권한·보안, 운영, Python 연동까지 다룹니다.
 
 - **강사**: 김대철
 - **교재(PDF)**: [`docs/PostgreSQL_학습교안.pdf`](docs/PostgreSQL_학습교안.pdf)
@@ -39,7 +39,10 @@ docker compose ps        # STATUS 가 healthy 이면 준비 완료
 | Database | `shop` |
 | Username / Password | `postgres` / `postgres` |
 
-4. `examples/` 의 예제 파일을 열고(`File → Open File`), `-- @ex` 로 나뉜 예제 블록을 선택해 `Alt+X` 로 실행합니다.
+4. `examples/` 의 예제 파일을 열고(`File → Open File`), `-- @ex` 로 나뉜 예제 블록을 **위에서부터 차례로** 선택해 `Alt+X` 로 실행합니다. 제목에 `가장 먼저 실행` 이 있는 준비 블록(3, 11, 14장의 `NN-00`)은 꼭 먼저 실행합니다.
+5. `exercises/` 의 문제를 풀고, 문제마다 적힌 `확인` 과 결과를 비교한 뒤 `solutions/` 의 풀이를 읽습니다.
+
+3, 9, 12, 13, 15, 16, 17장은 데이터나 인덱스를 바꿉니다. 마치면 `setup/01_schema.sql` → `setup/02_seed.sql` 을 `Alt+X` 로 실행해 처음 상태로 되돌리고 다음 장으로 넘어가세요.
 
 | 명령 | 하는 일 |
 |---|---|
@@ -47,7 +50,7 @@ docker compose ps        # STATUS 가 healthy 이면 준비 완료
 | `docker compose down -v` → `docker compose up -d` | 실습 DB 를 처음 상태로 초기화 |
 | `docker exec -it pg-shop psql -U postgres -d shop` | 컨테이너 안의 psql 로 접속 |
 
-PC 에 PostgreSQL 이 이미 설치되어 5432 포트를 쓰고 있다면 `docker-compose.yml` 의 `"5432:5432"` 를 `"5433:5432"` 로 바꾸고 DBeaver 에서 5433 으로 접속합니다.
+5432 포트를 다른 프로그램이 쓰고 있거나(`port is already allocated`) Windows 가 막아 두었다면(`ports are not available`) `docker-compose.yml` 의 `"5432:5432"` 를 `"15432:5432"` 로 바꾸고 DBeaver 에서 15432 로 접속합니다. 입문 과정 서버가 켜져 있다면 먼저 `docker stop pg-study` 로 끕니다.
 
 ## 실습 데이터베이스 `shop`
 
@@ -100,9 +103,9 @@ beginner/           입문 과정 (12시간) - 자체 docker-compose.yml, 예제
 docker-compose.yml  PostgreSQL 18 실습 서버
 setup/              실습 DB 스키마와 샘플 데이터 (서버 첫 시작 때 자동 실행)
 examples/           장별 예제 SQL
-exercises/          실습 문제지 (51문제)
-solutions/          실습 문제 정답
-python/             19장 Python 예제 (requirements.txt 포함)
+exercises/          실습 문제지 (67문제, 힌트·확인 기준 포함)
+solutions/          실습 문제 정답과 풀이 설명
+python/             19장 Python 예제, 문제지(ex_problems.py, 4문제)와 정답(ex_answers.py)
 work/               Docker 컨테이너와 파일(백업, CSV)을 주고받는 폴더
 docs/               교재 PDF 와 원고(docs/guide/*.md)
 tools/              샘플 데이터 생성기, 예제 검증기, 교재 빌더
@@ -113,19 +116,19 @@ tools/              샘플 데이터 생성기, 예제 검증기, 교재 빌더
 ```bash
 cd python
 python -m venv .venv
-.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+.venv\Scripts\activate            # PowerShell 도 같음, macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python 01_connect.py              # 기본 접속: postgres:postgres@localhost:5432/shop
 ```
 
-다른 서버에 접속하려면 `DATABASE_URL` 환경변수를 지정합니다.
+포트를 바꾸었거나 다른 서버에 접속하려면 `DATABASE_URL` 환경변수를 지정합니다. PowerShell 은 `$env:DATABASE_URL = "postgresql://postgres:postgres@localhost:15432/shop"`, 명령 프롬프트는 `set DATABASE_URL=postgresql://...` 입니다.
 
 ## 교재 다시 만들기 (관리용)
 
 ```bash
 # 접속 정보: PGHOST, PGPORT, PGUSER, PGPASSWORD 환경변수 / psql 경로: PSQL 환경변수
 python tools/verify.py            # 모든 예제와 정답을 새 DB 에서 실행해 예상하지 못한 오류가 없는지 검사
-python tools/make_exercises.py    # 정답 파일에서 문제지 생성
+python tools/make_exercises.py    # 정답 파일에서 문제지 생성 (힌트·확인만 남기고 정답·풀이는 뺀다)
 python tools/build_guide.py       # 교재 PDF 생성 (reportlab, matplotlib, psycopg, pandas 필요)
 python tools/build_beginner.py    # 입문 과정 교재 PDF + 문제지 생성 (study DB 를 새로 만들어 예제 실행)
 python tools/build_practice.py    # 입문 과정 오후 실습지 PDF + 문제지 생성 (practice/dayN_answers.sql 실행)

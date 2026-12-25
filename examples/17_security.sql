@@ -2,7 +2,9 @@
 -- 17장. 사용자와 권한 - ROLE, GRANT, 행 수준 보안(RLS)
 --   superuser(postgres)로 실행합니다. ROLE 은 데이터베이스가 아닌 서버 전체에 만들어집니다.
 -- =====================================================================
--- 이전 실습에서 만든 역할이 남아 있으면 지우고 시작
+
+-- @ex 17-00 다시 실습할 때만 - 전에 만든 역할 지우기
+-- 역할이 있을 때만 받은 권한을 거두고(DROP OWNED) 역할을 지운다
 DO $$
 DECLARE r TEXT;
 BEGIN
@@ -24,12 +26,14 @@ SELECT rolname, rolcanlogin, rolsuper, rolconnlimit
 FROM pg_roles WHERE rolname IN ('readonly', 'analyst', 'app_user') ORDER BY rolname;
 
 -- @ex 17-02 권한이 없으면 조회할 수 없다 [error]
+-- SET ROLE : 다시 접속하지 않고 그 계정이 된 것처럼 실행해 본다. RESET ROLE 로 돌아온다
 SET ROLE analyst;
 SELECT current_user;
 SELECT count(*) FROM customers;
 RESET ROLE;
 
 -- @ex 17-03 GRANT - 읽기 전용 권한 부여
+-- 표가 들어 있는 스키마를 쓸 권한(USAGE)이 먼저 있어야 한다
 GRANT USAGE  ON SCHEMA public TO readonly;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO readonly;
 -- 앞으로 새로 만들 테이블에도 자동 적용
@@ -45,6 +49,7 @@ RESET ROLE;
 
 -- @ex 17-05 컬럼 단위 권한 - 앱 계정은 필요한 컬럼만
 GRANT USAGE ON SCHEMA public TO app_user;
+-- 표 이름 앞 괄호에 컬럼을 적으면 그 컬럼만 허용된다
 GRANT SELECT (product_id, name, price, stock) ON products TO app_user;
 GRANT UPDATE (stock) ON products TO app_user;
 SET ROLE app_user;
@@ -66,6 +71,7 @@ GROUP BY grantee, privilege_type ORDER BY 1, 2;
 SELECT grantee, column_name, privilege_type          -- 컬럼 권한은 별도 뷰에 있다
 FROM information_schema.column_privileges
 WHERE grantee = 'app_user' ORDER BY privilege_type, column_name;
+-- GRANT … TO 의 반대는 REVOKE … FROM
 REVOKE UPDATE (stock) ON products FROM app_user;
 
 -- @ex 17-08 행 수준 보안(RLS) - 영업사원은 자기 담당 주문만 보기
@@ -79,9 +85,11 @@ INSERT INTO sales_reps VALUES ('sales_kang', 6), ('sales_cho', 7);
 GRANT USAGE ON SCHEMA public TO sales_kang, sales_cho;
 GRANT SELECT ON orders, sales_reps TO sales_kang, sales_cho;
 
+-- 행 수준 보안을 켜고, 어떤 행을 보여 줄지 정책으로 정한다
 ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
 CREATE POLICY orders_by_owner ON orders
     FOR SELECT
+    -- 현재 계정에 연결된 직원 번호와 담당 직원이 같은 행만 보인다
     USING (emp_id = (SELECT emp_id FROM sales_reps WHERE role_name = current_user));
 
 SET ROLE sales_kang;
@@ -93,6 +101,7 @@ RESET ROLE;
 SELECT current_user, count(*) AS 보이는주문 FROM orders;    -- 테이블 소유자/superuser 는 전체
 
 -- @ex 17-09 정리 - RLS 해제와 역할 삭제
+-- 꼭 실행한다. 켜 둔 채로 두면 다른 계정에서 orders 가 비어 보인다
 ALTER TABLE orders DISABLE ROW LEVEL SECURITY;
 DROP POLICY orders_by_owner ON orders;
 DROP OWNED BY sales_kang, sales_cho;      -- 부여된 권한 제거

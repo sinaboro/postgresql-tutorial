@@ -2,6 +2,19 @@
 -- 12장. 뷰, 머티리얼라이즈드 뷰, 시퀀스, 스키마
 -- =====================================================================
 
+-- @ex 12-00 다시 실습할 때만 - 전에 만든 뷰, 시퀀스, 표, 스키마 지우기
+-- CASCADE : 그것을 이용해 만든 다른 것까지 함께 지운다
+SET client_min_messages = warning;
+DROP VIEW IF EXISTS v_order_detail CASCADE;
+DROP VIEW IF EXISTS v_customer_public CASCADE;
+DROP VIEW IF EXISTS v_seoul_customers CASCADE;
+DROP MATERIALIZED VIEW IF EXISTS mv_monthly_sales CASCADE;
+DROP SEQUENCE IF EXISTS invoice_seq CASCADE;
+DROP TABLE IF EXISTS t_serial CASCADE;
+DROP TABLE IF EXISTS t_identity CASCADE;
+DROP SCHEMA IF EXISTS report CASCADE;
+RESET client_min_messages;
+
 -- @ex 12-01 뷰 만들기 - 자주 쓰는 조인을 저장
 CREATE VIEW v_order_detail AS
 SELECT o.order_id, o.order_date, o.status,

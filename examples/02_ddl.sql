@@ -1,6 +1,9 @@
 -- =====================================================================
 -- 02장. 테이블 만들기 - 자료형과 제약 조건 (DDL)
 -- =====================================================================
+
+-- @ex 02-00 다시 실습할 때만 - 전에 만든 표 지우기
+-- 처음이라면 지울 것이 없어 그냥 넘어간다. IF EXISTS : 표가 없어도 오류를 내지 않는다
 SET client_min_messages = warning;
 DROP TABLE IF EXISTS members, notices, enrollments, students, courses, typetest CASCADE;
 RESET client_min_messages;

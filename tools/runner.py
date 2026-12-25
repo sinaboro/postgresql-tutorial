@@ -3,6 +3,7 @@
 예제 파일 규칙
     -- @ex 04-01 제목            ← 여기부터 다음 @ex 까지가 예제 하나
     -- @ex 02-07 제목 [error]    ← 일부러 오류를 보여 주는 예제 (검증 시 오류를 허용)
+    -- 힌트: / -- 확인: / -- 풀이:   ← 정답 파일에서 문제 바로 아래에 쓴다 (문제지에는 힌트·확인만 나간다)
     첫 @ex 앞에 있는 SQL 은 준비 코드로 실행만 하고 교안에는 넣지 않는다.
 
 접속 정보는 표준 libpq 환경변수(PGHOST, PGPORT, PGUSER, PGPASSWORD)를 쓰고,
@@ -28,6 +29,23 @@ class Block:
     expect_error: bool = False
     output: str = ""
     lines: list = field(default_factory=list)
+
+
+TAGS = ("힌트", "확인", "풀이")
+
+
+def split_tags(text, mark="--"):
+    """정답 블록에서 '-- 힌트:', '-- 확인:', '-- 풀이:' 줄을 떼어 낸다. (태그 dict, 나머지 본문)"""
+    tags, body = {t: [] for t in TAGS}, []
+    for line in text.splitlines():
+        for t in TAGS:
+            head = f"{mark} {t}:"
+            if line.startswith(head):
+                tags[t].append(line[len(head):].strip())
+                break
+        else:
+            body.append(line)
+    return tags, "\n".join(body).strip("\n")
 
 
 def psql(args, stdin=None, db=DB):

@@ -2,6 +2,11 @@
 -- 09장. 집합 연산과 CTE(WITH) - 재귀 쿼리까지
 -- =====================================================================
 
+-- @ex 09-00 다시 실습할 때만 - 전에 만든 표 지우기
+SET client_min_messages = warning;
+DROP TABLE IF EXISTS orders_archive;
+RESET client_min_messages;
+
 -- @ex 09-01 UNION / UNION ALL - 결과 합치기
 SELECT city FROM customers WHERE grade = 'VIP'
 UNION                                         -- 중복 제거
